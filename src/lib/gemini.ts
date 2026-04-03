@@ -1,12 +1,19 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { ExamInput, ExamResult } from "../types";
 
-const defaultApiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+const defaultApiKey = 
+  (typeof process !== 'undefined' ? (process.env.GEMINI_API_KEY || process.env.API_KEY) : '') || 
+  import.meta.env.VITE_GEMINI_API_KEY || 
+  import.meta.env.VITE_API_KEY;
 
 export async function generateExam(input: ExamInput, customApiKey?: string): Promise<ExamResult> {
   // Always prefer customApiKey if provided, then fallback to environment variables
-  // We check process.env inside the function to get the latest value if it was updated
-  const apiKey = customApiKey || process.env.GEMINI_API_KEY || process.env.API_KEY || defaultApiKey;
+  const apiKey = customApiKey || 
+                 (typeof window !== 'undefined' ? localStorage.getItem('gemini_api_key') : '') ||
+                 (typeof process !== 'undefined' ? (process.env.GEMINI_API_KEY || process.env.API_KEY) : '') || 
+                 import.meta.env.VITE_GEMINI_API_KEY || 
+                 import.meta.env.VITE_API_KEY || 
+                 defaultApiKey;
   const genAI = new GoogleGenAI({ apiKey: apiKey || "" });
   const model = "gemini-3-flash-preview";
   const imageModel = "gemini-2.5-flash-image";
@@ -38,13 +45,13 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
     - JUMLAH SOAL: Harus tepat sesuai dengan total Konfigurasi Soal.
     - KORELASI 1:1: Setiap 1 soal di "questions" HARUS memiliki:
         * 1 entri di "kisiKisi" dengan nomorSoal yang sama.
-        * Minimal 1 entri di "rubrik" dengan noSoal yang sama.
+        * Minimal 1 entri di "rubrik" dengan noSoal yang sama (untuk PG: aspek "Ketepatan", kriteria "Pilih jawaban benar", skor 1; untuk Uraian: buat kriteria skor yang mendetail).
         * 1 entri di "kartuSoal" yang merangkum soal tersebut.
         * 1 entri di "kunciJawaban" dengan no yang sama.
-    - KUNCI JAWABAN & PEMBAHASAN: Ini adalah bagian KRITIKAL. Setiap nomor soal WAJIB memiliki kunci jawaban yang jelas dan "penjelasan" atau "pembahasan" yang mendalam, edukatif, dan menjelaskan mengapa pilihan tersebut benar serta mengapa pilihan lainnya salah (jika relevan). Jangan biarkan ada nomor soal yang terlewat di daftar kunci jawaban.
     - KISI-KISI: Harus mencakup Kompetensi Dasar/Capaian Pembelajaran yang spesifik, Indikator Soal yang operasional, dan Level Kognitif (C1-C6).
     - RUBRIK: Untuk soal Uraian/Esai, buatlah rubrik yang analitik (misal: skor 3 jika lengkap, 2 jika kurang lengkap, 1 jika salah).
     - KARTU SOAL: Format profesional untuk arsip guru.
+    - KUNCI JAWABAN: Sertakan "penjelasan" atau "pembahasan" yang logis dan mudah dipahami siswa.
     - BAHASA: Gunakan Bahasa Indonesia yang formal, teknis, dan sesuai dengan standar pendidikan di Indonesia.
 
     HASIL HARUS DALAM FORMAT JSON yang valid dengan struktur:
@@ -82,11 +89,11 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
       ],
       "kartuSoal": [
         { 
-          "noSoal": 1,
           "kompetensiDasar": "KD/CP", 
           "materi": "Materi pokok", 
           "indikatorSoal": "Indikator soal", 
           "levelKognitif": "c1-c6", 
+          "soal": "Teks soal (sama dengan di questions)", 
           "kunciJawaban": "Kunci jawaban singkat" 
         }
       ],
@@ -106,7 +113,6 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
       contents: prompt,
       config: {
         responseMimeType: "application/json",
-        maxOutputTokens: 8192, // Max output tokens for this model
       },
     });
 
@@ -123,49 +129,14 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
       }
     }
 
-    // Basic JSON repair for truncated responses
-    const repairJson = (json: string) => {
-      try {
-        JSON.parse(json);
-        return json;
-      } catch (e) {
-        let repaired = json.trim();
-        if (repaired.endsWith(',')) repaired = repaired.slice(0, -1);
-        
-        const openBraces = (repaired.match(/{/g) || []).length;
-        const closeBraces = (repaired.match(/}/g) || []).length;
-        const openBrackets = (repaired.match(/\[/g) || []).length;
-        const closeBrackets = (repaired.match(/\]/g) || []).length;
-        
-        for (let i = 0; i < openBrackets - closeBrackets; i++) repaired += ']';
-        for (let i = 0; i < openBraces - closeBraces; i++) repaired += '}';
-        
-        try {
-          JSON.parse(repaired);
-          return repaired;
-        } catch (e2) {
-          return json;
-        }
-      }
-    };
-
     let result;
     try {
-      result = JSON.parse(repairJson(text));
+      result = JSON.parse(text);
     } catch (parseError) {
       console.error("Failed to parse AI response as JSON:", text);
       throw new Error("Format respon AI tidak valid. Silakan coba lagi.");
     }
     
-    // Reconstruct Kartu Soal by mapping question text back
-    const reconstructedKartuSoal = (result.kartuSoal || []).map((card: any, index: number) => {
-      const question = result.questions?.[index];
-      return {
-        ...card,
-        soal: card.soal || question?.text || "Teks soal tidak tersedia"
-      };
-    });
-
     return {
       id: crypto.randomUUID(),
       timestamp: Date.now(),
@@ -173,7 +144,7 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
       questions: result.questions || [],
       kisiKisi: result.kisiKisi || [],
       rubrik: result.rubrik || [],
-      kartuSoal: reconstructedKartuSoal,
+      kartuSoal: result.kartuSoal || [],
       kunciJawaban: result.kunciJawaban || [],
     };
   } catch (error) {

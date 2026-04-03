@@ -18,17 +18,41 @@ export default function App() {
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
   const [history, setHistory] = useState<ExamResult[]>([]);
   const [hasCustomKey, setHasCustomKey] = useState(false);
+  const [manualApiKey, setManualApiKey] = useState("");
 
-  // Check if user has selected their own API key
+  // Check if user has selected their own API key or has one in localStorage
   useEffect(() => {
     const checkKey = async () => {
+      // Check AI Studio environment
       if (window.aistudio?.hasSelectedApiKey) {
         const hasKey = await window.aistudio.hasSelectedApiKey();
-        setHasCustomKey(hasKey);
+        if (hasKey) {
+          setHasCustomKey(true);
+          return;
+        }
+      }
+      
+      // Check localStorage for manual key
+      const savedKey = localStorage.getItem("gemini_api_key");
+      if (savedKey) {
+        setHasCustomKey(true);
+        setManualApiKey(savedKey);
       }
     };
     checkKey();
   }, []);
+
+  const handleSaveManualKey = () => {
+    if (manualApiKey.trim()) {
+      localStorage.setItem("gemini_api_key", manualApiKey.trim());
+      setHasCustomKey(true);
+      alert("API Key berhasil disimpan!");
+    } else {
+      localStorage.removeItem("gemini_api_key");
+      setHasCustomKey(false);
+      alert("API Key dihapus.");
+    }
+  };
 
   const handleSelectKey = async () => {
     if (window.aistudio?.openSelectKey) {
@@ -296,24 +320,52 @@ export default function App() {
                     Jika Anda sering mengalami error "Quota Exceeded", Anda bisa menggunakan API Key Google Gemini Anda sendiri. 
                     Dapatkan API Key gratis di <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline font-bold">Google AI Studio</a>.
                   </p>
-                  <button 
-                    onClick={handleSelectKey}
-                    className={cn(
-                      "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
-                      hasCustomKey 
-                        ? "bg-green-500 text-white hover:bg-green-600" 
-                        : "bg-blue-600 text-white hover:bg-blue-700"
-                    )}
-                  >
-                    {hasCustomKey ? (
-                      <>
-                        <CheckCircle2 className="w-5 h-5" />
-                        API Key Terpasang
-                      </>
-                    ) : (
-                      "Gunakan API Key Saya"
-                    )}
-                  </button>
+                  
+                  {/* AI Studio Key Selection Button */}
+                  {window.aistudio?.openSelectKey && (
+                    <button 
+                      onClick={handleSelectKey}
+                      className={cn(
+                        "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
+                        hasCustomKey 
+                          ? "bg-green-500 text-white hover:bg-green-600" 
+                          : "bg-blue-600 text-white hover:bg-blue-700"
+                      )}
+                    >
+                      {hasCustomKey ? (
+                        <>
+                          <CheckCircle2 className="w-5 h-5" />
+                          API Key Terpasang
+                        </>
+                      ) : (
+                        "Gunakan API Key Saya (AI Studio)"
+                      )}
+                    </button>
+                  )}
+
+                  {/* Manual Key Input for Netlify/Other */}
+                  <div className="space-y-3 pt-2">
+                    <label className="text-xs font-bold text-blue-700 uppercase tracking-wider">Input API Key Manual:</label>
+                    <div className="flex gap-2">
+                      <input 
+                        type="password"
+                        className="flex-1 p-3 rounded-xl border border-orange-300 focus:ring-2 focus:ring-orange-500 outline-none transition-all text-sm"
+                        placeholder="Masukkan API Key Anda di sini..."
+                        value={manualApiKey}
+                        onChange={(e) => setManualApiKey(e.target.value)}
+                      />
+                      <button 
+                        onClick={handleSaveManualKey}
+                        className="px-4 py-3 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-all text-sm"
+                      >
+                        Simpan
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-blue-500 italic">
+                      * API Key akan disimpan di browser Anda (localStorage).
+                    </p>
+                  </div>
+
                   {hasCustomKey && (
                     <p className="text-[10px] text-center text-green-600 font-medium">
                       Aplikasi sekarang menggunakan API Key pribadi Anda.
