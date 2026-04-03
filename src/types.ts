@@ -1,0 +1,86 @@
+export type Curriculum = "kurikulum merdeka" | "kurikulum K13" | "kurikulum berbasis cinta" | "hybrid";
+export type Difficulty = "mudah" | "sedang" | "sulit";
+export type CognitiveLevel = "c1" | "c2" | "c3" | "c4" | "c5" | "c6";
+export type QuestionType = 
+  | "pilihan ganda" 
+  | "benar/ salah" 
+  | "mengurutkan" 
+  | "pilihan ganda kompleks" 
+  | "menjodohkan" 
+  | "lebih dari satu pilihan" 
+  | "isian singkat" 
+  | "uraian/ esai";
+
+export interface QuestionConfig {
+  type: QuestionType;
+  count: number;
+}
+
+export interface ExamInput {
+  curriculum: Curriculum;
+  teacherName: string;
+  schoolName: string;
+  schoolLevel: string;
+  className: string;
+  phase: string;
+  subject: string;
+  topic: string;
+  referenceType: "none" | "pdf" | "text";
+  referenceContent: string;
+  questionConfigs: QuestionConfig[];
+  difficulty: {
+    mudah: number;
+    sedang: number;
+    sulit: number;
+  };
+  cognitiveLevels: CognitiveLevel[];
+}
+
+export interface Question {
+  id: string;
+  type: QuestionType;
+  text: string;
+  options?: string[];
+  correctAnswer: string;
+  explanation?: string;
+  image?: string;
+  cognitiveLevel: CognitiveLevel;
+  difficulty: Difficulty;
+}
+
+export interface KisiKisi {
+  no: number;
+  kompetensiDasar: string;
+  materi: string;
+  indikatorSoal: string;
+  levelKognitif: string;
+  bentukSoal: string;
+  nomorSoal: number;
+}
+
+export interface Rubrik {
+  noSoal: number;
+  aspek: string;
+  kriteria: string;
+  skor: number;
+}
+
+export interface KartuSoal {
+  kompetensiDasar: string;
+  materi: string;
+  indikatorSoal: string;
+  levelKognitif: string;
+  soal: string;
+  kunciJawaban: string;
+}
+
+export interface ExamResult {
+  id: string;
+  timestamp: number;
+  input: ExamInput;
+  questions: Question[];
+  kisiKisi: KisiKisi[];
+  rubrik: Rubrik[];
+  kartuSoal: KartuSoal[];
+  kunciJawaban: { no: number; jawaban: string; penjelasan?: string }[];
+}
