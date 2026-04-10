@@ -750,23 +750,38 @@ export default function ExamPreview({ result, onUpdate, initialTab = "soal" }: E
 
           {activeTab === "kunci" && (
             <div className="space-y-6">
-              <h2 className="text-lg font-bold border-b border-gray-200 pb-2">V. KUNCI JAWABAN</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {result.kunciJawaban.map((item) => (
-                  <div key={item.no} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-sm">
-                        {item.no}
-                      </span>
-                      <div>
-                        <p className="font-bold text-gray-900">Jawaban: {item.jawaban}</p>
-                        {item.penjelasan && (
-                          <p className="text-xs text-gray-500 mt-1">{item.penjelasan}</p>
-                        )}
+              <h2 className="text-lg font-bold border-b border-gray-200 pb-2 uppercase">V. Kunci Jawaban & Pembahasan</h2>
+              <div className="space-y-4">
+                {result.kunciJawaban.map((item, index) => {
+                  const question = result.questions[index];
+                  return (
+                    <div key={item.no} className="p-5 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all">
+                      <div className="flex items-start gap-4">
+                        <span className="flex-shrink-0 w-10 h-10 bg-green-600 text-white rounded-xl flex items-center justify-center font-black text-lg shadow-lg shadow-green-100">
+                          {item.no}
+                        </span>
+                        <div className="flex-1 space-y-3">
+                          <div className="pb-2 border-b border-gray-50">
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Pertanyaan:</p>
+                            <p className="text-sm text-gray-700 line-clamp-2 italic">"{question?.text}"</p>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-[10px] font-bold uppercase">Kunci</span>
+                            <p className="font-black text-gray-900 text-lg">{item.jawaban}</p>
+                          </div>
+
+                          {item.penjelasan && (
+                            <div className="bg-orange-50/50 p-3 rounded-xl border border-orange-100/50">
+                              <p className="text-[10px] font-bold text-orange-700 uppercase tracking-widest mb-1">Pembahasan:</p>
+                              <p className="text-sm text-gray-600 leading-relaxed">{item.penjelasan}</p>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -841,25 +856,55 @@ export default function ExamPreview({ result, onUpdate, initialTab = "soal" }: E
 
           {activeTab === "kartu" && (
             <div className="space-y-8">
-              <h2 className="text-lg font-bold border-b border-gray-200 pb-2">IV. KARTU SOAL</h2>
-              <div className="grid grid-cols-1 gap-8">
+              <h2 className="text-lg font-bold border-b border-gray-200 pb-2 uppercase">IV. Kartu Soal</h2>
+              <div className="grid grid-cols-1 gap-10">
                 {result.kartuSoal.map((item, i) => (
-                  <div key={i} className="border-2 border-black p-4 space-y-4">
-                    <div className="grid grid-cols-2 gap-4 text-xs border-b border-black pb-2">
-                      <p><span className="font-bold">Materi:</span> {item.materi}</p>
-                      <p><span className="font-bold">Level Kognitif:</span> {item.levelKognitif.toUpperCase()}</p>
+                  <div key={i} className="bg-white border-2 border-black overflow-hidden shadow-sm">
+                    {/* Header Kartu Soal */}
+                    <div className="bg-gray-100 border-b-2 border-black p-3 text-center">
+                      <h3 className="font-black text-sm uppercase tracking-tighter">KARTU SOAL NOMOR {i + 1}</h3>
                     </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold">Indikator Soal:</p>
-                      <p className="text-xs italic">{item.indikatorSoal}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold">Butir Soal:</p>
-                      <p className="text-sm">{item.soal}</p>
-                    </div>
-                    <div className="bg-gray-50 p-2 border border-dashed border-gray-400">
-                      <p className="text-xs font-bold text-green-700">Kunci Jawaban:</p>
-                      <p className="text-sm">{item.kunciJawaban}</p>
+
+                    <div className="p-0">
+                      <table className="w-full border-collapse text-[11px]">
+                        <tbody>
+                          <tr>
+                            <td className="border-b border-r border-black p-2 font-bold w-1/3 bg-gray-50">Kompetensi Dasar / CP</td>
+                            <td className="border-b border-black p-2">{item.kompetensiDasar}</td>
+                          </tr>
+                          <tr>
+                            <td className="border-b border-r border-black p-2 font-bold bg-gray-50">Materi</td>
+                            <td className="border-b border-black p-2">{item.materi}</td>
+                          </tr>
+                          <tr>
+                            <td className="border-b border-r border-black p-2 font-bold bg-gray-50">Indikator Soal</td>
+                            <td className="border-b border-black p-2">{item.indikatorSoal}</td>
+                          </tr>
+                          <tr>
+                            <td className="border-b border-r border-black p-2 font-bold bg-gray-50">Level Kognitif</td>
+                            <td className="border-b border-black p-2 uppercase">{item.levelKognitif}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+
+                      <div className="p-4 space-y-4">
+                        <div className="space-y-2">
+                          <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Butir Soal:</p>
+                          <div className="text-sm leading-relaxed text-gray-800 whitespace-pre-wrap">
+                            {item.soal}
+                          </div>
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t-2 border-dashed border-gray-200">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <p className="text-xs font-bold uppercase tracking-widest text-green-700">Kunci Jawaban:</p>
+                          </div>
+                          <div className="bg-green-50 p-3 rounded-xl border border-green-100 text-sm font-bold text-green-900">
+                            {item.kunciJawaban}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -43,16 +43,14 @@ export async function generateExam(input: ExamInput, customApiKey?: string): Pro
 
     INSTRUKSI KHUSUS (WAJIB DIPATUHI):
     - JUMLAH SOAL: Harus tepat sesuai dengan total Konfigurasi Soal.
-    - KORELASI 1:1: Setiap 1 soal di "questions" HARUS memiliki:
-        * 1 entri di "kisiKisi" dengan nomorSoal yang sama.
-        * Minimal 1 entri di "rubrik" dengan noSoal yang sama (untuk PG: aspek "Ketepatan", kriteria "Pilih jawaban benar", skor 1; untuk Uraian: buat kriteria skor yang mendetail).
-        * 1 entri di "kartuSoal" yang merangkum soal tersebut.
-        * 1 entri di "kunciJawaban" dengan no yang sama.
+    - KORELASI 1:1: Setiap 1 soal di "questions" HARUS memiliki pasangan data yang lengkap di semua dokumen pendukung (kisiKisi, rubrik, kartuSoal, kunciJawaban).
+    - INDEXING: Gunakan nomor yang sama (1, 2, 3, ...) untuk setiap soal di semua dokumen agar sinkron.
     - KISI-KISI: Harus mencakup Kompetensi Dasar/Capaian Pembelajaran yang spesifik, Indikator Soal yang operasional, dan Level Kognitif (C1-C6).
     - RUBRIK: Untuk soal Uraian/Esai, buatlah rubrik yang analitik (misal: skor 3 jika lengkap, 2 jika kurang lengkap, 1 jika salah).
-    - KARTU SOAL: Format profesional untuk arsip guru.
-    - KUNCI JAWABAN: Sertakan "penjelasan" atau "pembahasan" yang logis dan mudah dipahami siswa.
+    - KARTU SOAL (PENTING): Harus berisi informasi lengkap untuk setiap nomor soal. Pastikan field "soal" berisi teks soal yang utuh (termasuk pilihan jawaban A, B, C, D jika PG) agar kartu soal bisa berdiri sendiri sebagai dokumen arsip.
+    - KUNCI JAWABAN (PENTING): Harus ada untuk SETIAP nomor soal tanpa kecuali. Field "penjelasan" harus berisi pembahasan yang mendalam, logis, dan edukatif, bukan sekadar jawaban singkat.
     - BAHASA: Gunakan Bahasa Indonesia yang formal, teknis, dan sesuai dengan standar pendidikan di Indonesia.
+    - KELENGKAPAN: Jangan memotong (truncate) hasil. Jika total soal banyak, pastikan semua array memiliki jumlah elemen yang sama persis dengan jumlah soal di "questions".
 
     HASIL HARUS DALAM FORMAT JSON yang valid dengan struktur:
     {
